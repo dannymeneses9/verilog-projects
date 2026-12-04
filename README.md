@@ -1,7 +1,8 @@
 # Verilog Projects
 
-Digital design projects in Verilog, each with a self-checking testbench.
-Built and simulated with Icarus Verilog and GTKWave.
+I'm an electrical engineering student at the University of Florida learning digital design through hands-on projects. 
+This repo documents my progress, with each project building on the one before it.
+Each one includes a self-checking testbench and is simulated with Icarus Verilog and GTKWave.
 
 | Project | Description | Status |
 |---|---|---|
