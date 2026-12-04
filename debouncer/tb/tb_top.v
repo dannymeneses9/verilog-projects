@@ -24,6 +24,7 @@ debouncer #(.N(4)) dut (.clk(clk), .rst(rst), .btn_in(btn_in), .btn_out(btn_out)
 
     // Put stimulus and check() calls here
 
+    //synchronizer test
     @(negedge clk);
     btn_in = 1;
     @(posedge clk); #1;
@@ -37,6 +38,43 @@ debouncer #(.N(4)) dut (.clk(clk), .rst(rst), .btn_in(btn_in), .btn_out(btn_out)
     @(posedge clk); #1;
     check(dut.sync2, 0); 
     
+    // clean press
+    @(negedge clk);
+    btn_in = 1;
+    repeat (5) @(posedge clk); #1;
+    check(btn_out, 0);
+    @(posedge clk); #1;
+    check(btn_out, 1);
+
+    //release
+    @(negedge clk);
+    btn_in = 0;
+    repeat (5) @(posedge clk); #1;
+    check(btn_out, 1);
+    @(posedge clk); #1;
+    check(btn_out, 0);
+
+    //short glitch
+    @(negedge clk);
+    btn_in = 1;
+    repeat (3) @(negedge clk);
+    btn_in = 0;
+    repeat (10) @(posedge clk); #1;
+    check(btn_out, 0);
+
+    //bouncing
+    repeat (10) begin
+      @(negedge clk);
+      btn_in = ~btn_in;
+    end
+    @(posedge clk); #1;
+    check(btn_out, 0);
+    @(negedge clk);
+    btn_in = 1;
+    repeat (5) @(posedge clk); #1;
+    check(btn_out, 0);
+    @(posedge clk); #1;
+    check(btn_out, 1);
 
     if (errors == 0) $display("PASS");
     else $display("FAILED with %0d errors", errors);
