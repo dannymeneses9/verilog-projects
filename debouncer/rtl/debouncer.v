@@ -11,8 +11,6 @@ module debouncer #(parameter N = 4) (
 reg sync1, sync2;
 always @(posedge clk) begin
     sync1 <= btn_in;
-end
-always @(posedge clk) begin
     sync2 <= sync1;
 end
 

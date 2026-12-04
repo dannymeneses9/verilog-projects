@@ -7,7 +7,7 @@ sim:
 	vvp build/sim.vvp
 
 wave: sim
-	gtkwave build/wave.vcd
+	gtkwave build/wave.vcd debouncer.gtkw
 
 clean:
 	rm -rf build
