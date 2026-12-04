@@ -5,6 +5,10 @@ module tb_top;
 
   // Instantiate your design here (DUT = device under test)
 
+reg btn_in = 0;
+wire btn_out;
+debouncer #(.N(4)) dut (.clk(clk), .rst(rst), .btn_in(btn_in), .btn_out(btn_out));
+
   integer errors = 0;
   task check(input [31:0] got, input [31:0] exp);
     if (got !== exp) begin
@@ -19,6 +23,20 @@ module tb_top;
     #20 rst = 0;
 
     // Put stimulus and check() calls here
+
+    @(negedge clk);
+    btn_in = 1;
+    @(posedge clk); #1;
+    check(dut.sync2, 0);
+    @(posedge clk); #1;
+    check(dut.sync2, 1); 
+    @(negedge clk);
+    btn_in = 0;
+    @(posedge clk); #1;
+    check(dut.sync2, 1);
+    @(posedge clk); #1;
+    check(dut.sync2, 0); 
+    
 
     if (errors == 0) $display("PASS");
     else $display("FAILED with %0d errors", errors);
