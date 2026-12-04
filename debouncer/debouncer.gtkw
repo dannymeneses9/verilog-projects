@@ -1,0 +1,30 @@
+[*]
+[*] GTKWave Analyzer v3.3.126 (w)1999-2026 BSI
+[*] Fri Dec  4 04:39:41 2026
+[*]
+[dumpfile] "/home/uncv/verilog-projects/debouncer/build/wave.vcd"
+[dumpfile_mtime] "Fri Dec  4 04:34:04 2026"
+[dumpfile_size] 2178
+[savefile] "/home/uncv/verilog-projects/debouncer/build/debouncer.gtkw"
+[timestart] 0
+[size] 877 593
+[pos] -1 -1
+*-17.685926 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] tb_top.
+[sst_width] 297
+[signals_width] 110
+[sst_expanded] 1
+[sst_vpaned_height] 154
+@28
+tb_top.btn_in
+tb_top.btn_out
+tb_top.clk
+@420
+tb_top.errors
+@28
+tb_top.rst
+tb_top.dut.count[1:0]
+tb_top.dut.sync1
+tb_top.dut.sync2
+[pattern_trace] 1
+[pattern_trace] 0
