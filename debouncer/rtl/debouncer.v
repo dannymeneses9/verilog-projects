@@ -2,7 +2,9 @@ module debouncer #(parameter N = 4) (
     input wire clk,
     input wire rst, 
     input wire btn_in, 
-    output reg btn_out);
+    output reg btn_out,
+    output reg btn_rise
+    );
 
 
 /*  synchronizer
@@ -31,5 +33,12 @@ always @(posedge clk) begin
     end else begin
         count <= count + 1;
     end
+end
+
+/* edge detector */
+reg btn_prev;
+always @(posedge clk) begin
+    btn_prev <= btn_out;
+    btn_rise <= btn_out & ~btn_prev;
 end
 endmodule
