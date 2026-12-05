@@ -7,7 +7,7 @@ Each one includes a self-checking testbench and is simulated with Icarus Verilog
 | Project | Description | Status |
 |---|---|---|
 | [Debouncer](debouncer/) | Button debouncer with synchronizer and edge detector | Complete |
-| ALU | Parameterized arithmetic logic unit | In progress |
+| [ALU](alu/) | Parameterized arithmetic logic unit | In progress |
 
 ## Structure
 
