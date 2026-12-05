@@ -1,9 +1,13 @@
 `timescale 1ns/1ps
 module tb_top;
   reg clk = 0, rst = 1;
-  always #5 clk = ~clk;  // 100 MHz clock
+  always #5 clk = ~clk;
 
-  // instantiate design
+  /// instantiate design
+
+  
+
+  /// 
 
 
   integer errors = 0;
@@ -19,7 +23,11 @@ module tb_top;
     $dumpvars(0, tb_top);
     #20 rst = 0;
 
-    // stimulus and check() calls
+    /// stimulus and check() calls
+
+    
+
+    /// 
 
     if (errors == 0) $display("PASS");
     else $display("FAILED with %0d errors", errors);
