@@ -37,6 +37,18 @@ module tb_top;
     // directed tests
       a = 0; b = 0; op = 0;
       #1; check(0, 1, 0, 0, 0);
+      #1; a = 255; b = 1;
+      #1; check(256, 0, 0, 1, 0);
+      #1; a = 127; b = 1;
+      #1; check(128, 0, 0, 0, 1);
+      #1; a = 128; b = 128;
+      #1; check(256, 0, 0, 1, 1);
+      #1; a = 5; b = 3; op = 3'b010;
+      #1; check(2, 0, 0, 0, 0);
+      #1; a = 0; b = 1;
+      #1; check(-1, 0, 1, 0, 0);
+      #1; a = 128; b = 1;
+      #1; check(127, 0, 0, 1, 1);
 
     if (errors == 0) $display("PASS");
     else $display("FAILED with %0d errors", errors);
