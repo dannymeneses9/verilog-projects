@@ -20,6 +20,9 @@ module tb_top;
   .overflow(overflow)
   );
 
+  reg [WIDTH-1:0] ref_result;
+  reg ref_zero, ref_negative, ref_carry, ref_overflow;
+
   integer errors = 0;
   task check(input [WIDTH-1:0] exp_result, input exp_zero, input exp_negative, input exp_carry, input exp_overflow);
     if ((result !== exp_result) || (zero !== exp_zero) || (negative !== exp_negative) || (carry !== exp_carry) || (overflow !== exp_overflow)) begin
@@ -29,42 +32,59 @@ module tb_top;
     end
   endtask
 
+  task ref;
+    integer ua, sa, ub, sb, sum;
+    ref_result = 0; ref_zero = 0; ref_negative = 0; ref_carry = 0; ref_overflow = 0;
+    ua = a;
+    sa = $signed(a);
+    ub = b;
+    sb = $signed(b);
+    sum = 0;
+    case (op) begin
+      3'b000: sum = a + b;
+      carry = 
+    end 
+    endcase
+  endtask
+
   initial begin
     $dumpfile("build/wave.vcd");
     $dumpvars(0, tb_top);
 
     // stimulus and check() calls
     // directed tests
-      a = 0; b = 0; op = 0;
-      #1; check(0, 1, 0, 0, 0);
-      a = 255; b = 1;
-      #1; check(0, 1, 0, 1, 0);
-      a = 127; b = 1;
-      #1; check(128, 0, 1, 0, 1);
-      a = 128; b = 128;
-      #1; check(0, 1, 0, 1, 1);
-      a = 5; b = 3; op = 1;
-      #1; check(2, 0, 0, 1, 0);
-      a = 0; b = 1;
-      #1; check(8'b1111_1111, 0, 1, 0, 0);
-      a = 128; b = 1;
-      #1; check(127, 0, 0, 1, 1);
-      a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b010;
-      #1; check(8'b1000_0010, 0, 1, 0, 0);
-      a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b011;
-      #1; check(8'b1110_1110, 0, 1, 0, 0);
-      a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b100;
-      #1; check(8'b0110_1100, 0, 0, 0, 0);
-      a = 1; b = 7; op = 3'b101;
-      #1; check(8'b1000_0000, 0, 1, 0, 0);
-      a = 1; b = 8; op = 3'b101;
-      #1; check(8'b0000_0001, 0, 0, 0, 0);
-      a = 128; b = 7; op = 3'b110;
-      #1; check(8'b0000_0001, 0, 0, 0, 0);
-      a = 255; b = 1; op = 3'b111;
-      #1; check(1, 0, 0, 0, 0);
-      a = 1; b = 255; op = 3'b111;
-      #1; check(0, 1, 0, 0, 0);
+    a = 0; b = 0; op = 0;
+    #1; check(0, 1, 0, 0, 0);
+    a = 255; b = 1;
+    #1; check(0, 1, 0, 1, 0);
+    a = 127; b = 1;
+    #1; check(128, 0, 1, 0, 1);
+    a = 128; b = 128;
+    #1; check(0, 1, 0, 1, 1);
+    a = 5; b = 3; op = 1;
+    #1; check(2, 0, 0, 1, 0);
+    a = 0; b = 1;
+    #1; check(8'b1111_1111, 0, 1, 0, 0);
+    a = 128; b = 1;
+    #1; check(127, 0, 0, 1, 1);
+    a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b010;
+    #1; check(8'b1000_0010, 0, 1, 0, 0);
+    a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b011;
+    #1; check(8'b1110_1110, 0, 1, 0, 0);
+    a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b100;
+    #1; check(8'b0110_1100, 0, 0, 0, 0);
+    a = 1; b = 7; op = 3'b101;
+    #1; check(8'b1000_0000, 0, 1, 0, 0);
+    a = 1; b = 8; op = 3'b101;
+    #1; check(8'b0000_0001, 0, 0, 0, 0);
+    a = 128; b = 7; op = 3'b110;
+    #1; check(8'b0000_0001, 0, 0, 0, 0);
+    a = 255; b = 1; op = 3'b111;
+    #1; check(1, 0, 0, 0, 0);
+    a = 1; b = 255; op = 3'b111;
+    #1; check(0, 1, 0, 0, 0);
+
+    // reference model
 
 
     if (errors == 0) $display("PASS");
