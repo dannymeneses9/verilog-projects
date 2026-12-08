@@ -6,8 +6,8 @@ I'm an electrical engineering student at the University of Florida. Each project
 
 | Project | What it shows | Status |
 |---|---|---|
-| [Debouncer](debouncer/) | Clock domain crossing (2-FF synchronizer), counter-based filtering, edge detection, cycle-exact tests | ✅ Complete |
-| [ALU](alu/) | Parameterized datapath, two's complement flags (carry, overflow, zero, negative), reference-model checking | 🚧 In progress |
+| [Debouncer](debouncer/) | Clock domain crossing (2-FF synchronizer), counter-based filtering, edge detection, cycle-exact tests | Complete |
+| [ALU](alu/) | Parameterized datapath, two's complement flags (carry, overflow, zero, negative), reference-model checking | In progress |
 
 ## Running a project
 
