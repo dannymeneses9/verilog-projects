@@ -1,16 +1,32 @@
 # Verilog Projects
 
-I'm an electrical engineering student at the University of Florida learning digital design through hands-on projects. 
-This repo documents my progress, with each project building on the one before it.
-Each one includes a self-checking testbench and is simulated with Icarus Verilog and GTKWave.
+Digital design projects in Verilog, built to learn RTL design and verification the way it's done in industry: every design has a self-checking testbench that prints PASS or FAIL, and runs with one `make` command.
 
-| Project | Description | Status |
+I'm an electrical engineering student at the University of Florida. Each project builds on the one before it.
+
+| Project | What it shows | Status |
 |---|---|---|
-| [Debouncer](debouncer/) | Button debouncer with synchronizer and edge detector | Complete |
-| [ALU](alu/) | Parameterized arithmetic logic unit | In progress |
+| [Debouncer](debouncer/) | Clock domain crossing (2-FF synchronizer), counter-based filtering, edge detection, cycle-exact tests | ✅ Complete |
+| [ALU](alu/) | Parameterized datapath, two's complement flags (carry, overflow, zero, negative), reference-model checking | 🚧 In progress |
 
-## Structure
+## Running a project
 
-Each project folder has `rtl/` (design), `tb/` (testbench) and a `Makefile`.
-Run `make sim` inside a project folder to run its tests.
-`template/` is the starting point for new projects.
+Requires [Icarus Verilog](https://steveicarus.github.io/iverilog/) and [GTKWave](https://gtkwave.sourceforge.net/).
+
+```bash
+cd debouncer
+make sim     # compile and run the testbench, prints PASS or FAILED
+make wave    # open the waveforms in GTKWave
+make clean
+```
+
+## Repo layout
+
+```
+<project>/
+  rtl/        synthesizable design
+  tb/         self-checking testbench
+  docs/       waveform screenshots
+  Makefile
+template/     starting point for new projects
+```
