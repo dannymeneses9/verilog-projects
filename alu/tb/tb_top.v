@@ -32,19 +32,42 @@ module tb_top;
     end
   endtask
 
-  task ref;
-    integer ua, sa, ub, sb, sum;
-    ref_result = 0; ref_zero = 0; ref_negative = 0; ref_carry = 0; ref_overflow = 0;
-    ua = a;
-    sa = $signed(a);
-    ub = b;
-    sb = $signed(b);
-    sum = 0;
-    case (op) begin
-      3'b000: sum = a + b;
-      carry = 
-    end 
-    endcase
+  task model;
+    integer ua, sa, ub, sb, ures, sres, shift;
+    begin
+      ref_result = 0; ref_zero = 0; ref_negative = 0; ref_carry = 0; ref_overflow = 0;
+      ua = a;
+      sa = $signed(a);
+      ub = b;
+      sb = $signed(b);
+      ures = 0;
+      sres = 0;
+      shift = ub % WIDTH;
+      case (op)
+        3'b000: begin
+          ures = ua + ub;
+          sres = sa + sb;
+          ref_carry = ures > ((1 << WIDTH) - 1);
+          ref_overflow = sres > (1 << (WIDTH-1)) - 1 || sres < -(1 << (WIDTH-1));
+          ref_result = ures;
+        end
+        3'b001: begin
+          ures = ua - ub;
+          sres = sa - sb;
+          ref_carry = ua >= ub;
+          ref_overflow = sres > (1 << (WIDTH-1)) - 1 || sres < -(1 << (WIDTH-1));
+          ref_result = ures;
+        end
+        3'b010: ref_result = a & b;
+        3'b011: ref_result = a | b;
+        3'b100: ref_result = a ^ b;
+        3'b101: ref_result = ua * (2 ** shift);
+        3'b110: ref_result = ua / (2 ** shift);
+        3'b111: ref_result = sa < sb;
+      endcase
+      ref_zero = ref_result == 0;
+      ref_negative = ref_result[WIDTH-1];
+    end
   endtask
 
   initial begin
@@ -55,34 +78,49 @@ module tb_top;
     // directed tests
     a = 0; b = 0; op = 0;
     #1; check(0, 1, 0, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 255; b = 1;
     #1; check(0, 1, 0, 1, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 127; b = 1;
     #1; check(128, 0, 1, 0, 1);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 128; b = 128;
     #1; check(0, 1, 0, 1, 1);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 5; b = 3; op = 1;
     #1; check(2, 0, 0, 1, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 0; b = 1;
     #1; check(8'b1111_1111, 0, 1, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 128; b = 1;
     #1; check(127, 0, 0, 1, 1);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b010;
     #1; check(8'b1000_0010, 0, 1, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b011;
     #1; check(8'b1110_1110, 0, 1, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b100;
     #1; check(8'b0110_1100, 0, 0, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 1; b = 7; op = 3'b101;
     #1; check(8'b1000_0000, 0, 1, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 1; b = 8; op = 3'b101;
     #1; check(8'b0000_0001, 0, 0, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 128; b = 7; op = 3'b110;
     #1; check(8'b0000_0001, 0, 0, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 255; b = 1; op = 3'b111;
     #1; check(1, 0, 0, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
     a = 1; b = 255; op = 3'b111;
     #1; check(0, 1, 0, 0, 0);
+    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
 
     // reference model
 
