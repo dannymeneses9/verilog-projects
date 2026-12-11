@@ -2,11 +2,15 @@
 `timescale 1ns/1ps
 module tb_top;
   
-  localparam WIDTH = 8;
+  localparam WIDTH = 4;
   reg [WIDTH-1:0] a, b;
   reg [2:0] op;
   wire [WIDTH-1:0] result;
   wire zero, negative, carry, overflow;
+
+  integer ia; 
+  integer ib; 
+  integer iop;
 
   // instantiate design
   alu #(.WIDTH(WIDTH)) DUT (
@@ -74,55 +78,51 @@ module tb_top;
     $dumpfile("build/wave.vcd");
     $dumpvars(0, tb_top);
 
-    // stimulus and check() calls
-    // directed tests
+    // directed and reference model checks
     a = 0; b = 0; op = 0;
-    #1; check(0, 1, 0, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 255; b = 1;
-    #1; check(0, 1, 0, 1, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 127; b = 1;
-    #1; check(128, 0, 1, 0, 1);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 128; b = 128;
-    #1; check(0, 1, 0, 1, 1);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 5; b = 3; op = 1;
-    #1; check(2, 0, 0, 1, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 0; b = 1;
-    #1; check(8'b1111_1111, 0, 1, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 128; b = 1;
-    #1; check(127, 0, 0, 1, 1);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b010;
-    #1; check(8'b1000_0010, 0, 1, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b011;
-    #1; check(8'b1110_1110, 0, 1, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b100;
-    #1; check(8'b0110_1100, 0, 0, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 1; b = 7; op = 3'b101;
-    #1; check(8'b1000_0000, 0, 1, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 1; b = 8; op = 3'b101;
-    #1; check(8'b0000_0001, 0, 0, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 128; b = 7; op = 3'b110;
-    #1; check(8'b0000_0001, 0, 0, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 255; b = 1; op = 3'b111;
-    #1; check(1, 0, 0, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
-    a = 1; b = 255; op = 3'b111;
-    #1; check(0, 1, 0, 0, 0);
-    model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
+    if (WIDTH == 8) begin
+      #1; check(0, 1, 0, 0, 0);
+      a = 255; b = 1;
+      #1; check(0, 1, 0, 1, 0);
+      a = 127; b = 1;
+      #1; check(128, 0, 1, 0, 1);
+      a = 128; b = 128;
+      #1; check(0, 1, 0, 1, 1);
+      a = 5; b = 3; op = 1;
+      #1; check(2, 0, 0, 1, 0);
+      a = 0; b = 1;
+      #1; check(8'b1111_1111, 0, 1, 0, 0);
+      a = 128; b = 1;
+      #1; check(127, 0, 0, 1, 1);
+      a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b010;
+      #1; check(8'b1000_0010, 0, 1, 0, 0);
+      a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b011;
+      #1; check(8'b1110_1110, 0, 1, 0, 0);
+      a = 8'b1100_1010; b = 8'b1010_0110; op = 3'b100;
+      #1; check(8'b0110_1100, 0, 0, 0, 0);
+      a = 1; b = 7; op = 3'b101;
+      #1; check(8'b1000_0000, 0, 1, 0, 0);
+      a = 1; b = 8; op = 3'b101;
+      #1; check(8'b0000_0001, 0, 0, 0, 0);
+      a = 128; b = 7; op = 3'b110;
+      #1; check(8'b0000_0001, 0, 0, 0, 0);
+      a = 255; b = 1; op = 3'b111;
+      #1; check(1, 0, 0, 0, 0);
+      a = 1; b = 255; op = 3'b111;
+      #1; check(0, 1, 0, 0, 0);
+    end
 
-    // reference model
+    // exhaustive test
+    for (ia = 0; ia < 1 << WIDTH; ia = ia + 1) begin
+      a = ia;
+      for (ib = 0; ib < 1 << WIDTH; ib = ib + 1) begin
+        b = ib;
+        for (iop = 0; iop < 8; iop = iop + 1) begin
+          op = iop;
+        #1; model; check(ref_result, ref_zero, ref_negative, ref_carry, ref_overflow);
+        end
+      end
+    end
 
 
     if (errors == 0) $display("PASS");
