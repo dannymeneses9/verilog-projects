@@ -25,5 +25,31 @@ always @(posedge clk) begin
 end
 
 // next-state logic
+always @(*) begin
+    next = current;
+    case (current)
+    S0: begin
+        if (N) next = S5;
+        else if (D) next = S10;
+    end
+    S5: begin
+        if (N) next = S10;
+        else if (D) next = S15;
+    end
+    S10: begin
+        if (N) next = S15;
+        else if (D) next = S15;
+    end
+    S15: begin
+        // coin inserted while dispensing counts toward next purchase
+        if (N) next = S5;
+        else if (D) next = S10;
+        else next = S0;
+    end
+    default: next = S0;
+    endcase
+end
 
+// output logic
+assign dispense = (current == S15);
 endmodule
