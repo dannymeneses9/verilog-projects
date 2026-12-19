@@ -108,4 +108,10 @@ initial begin
     else $display("FAILED: %0d errors", errors);
     $finish;
 end
+
+initial begin
+    $dumpfile("tb_vending_fsm.vcd");
+    $dumpvars(0, tb_vending_fsm);
+end
+
 endmodule
