@@ -56,15 +56,42 @@ endtask
 // initial block with tests
 initial begin
     errors = 0; N = 0; D = 0; rst = 1;
+
     idle(2); rst = 0;
+    
+    // test 1 (N N N)
     insert_nickel; check(0);
     insert_nickel; check(0);
     insert_nickel; check(1);
     idle(1); check(0);
+    
+    // test 2 (D N)
+    insert_dime; check(0);
+    insert_nickel; check(1);
+    idle(1); check(0);
 
+    // test 3 (N D)
+    insert_nickel; check(0);
+    insert_dime; check(1);
+    idle(1); check(0);
+
+    // test 4 (D D)
+    insert_dime; check(0);
+    insert_dime; check(1);
+    idle(1); check(0);
+
+    // test 5 (N ... N N)
+    insert_nickel; idle(5); check(0);
+    insert_nickel; insert_nickel; check(1);
+    idle(1); check(0);
+
+    // test 6 (N N reset N)
+    insert_nickel; insert_nickel; 
+    rst = 1; idle(1); rst = 0; check(0);
+    insert_nickel; check(0);
 
     if (errors == 0) $display("PASSED");
-    else $display("FAILED: %0d  errors", errors);
+    else $display("FAILED: %0d errors", errors);
     $finish;
 end
 endmodule
