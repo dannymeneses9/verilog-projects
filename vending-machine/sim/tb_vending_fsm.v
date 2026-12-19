@@ -52,3 +52,19 @@ begin
     end
 end
 endtask
+
+// initial block with tests
+initial begin
+    errors = 0; N = 0; D = 0; rst = 1;
+    idle(2); rst = 0;
+    insert_nickel; check(0);
+    insert_nickel; check(0);
+    insert_nickel; check(1);
+    idle(1); check(0);
+
+
+    if (errors == 0) $display("PASSED");
+    else $display("FAILED: %0d  errors", errors);
+    $finish;
+end
+endmodule
