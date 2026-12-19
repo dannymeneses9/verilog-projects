@@ -53,6 +53,13 @@ begin
 end
 endtask
 
+task insert_nickel_now;
+begin
+    N = 1;
+    @(negedge clk) N = 0;
+end
+endtask
+
 // initial block with tests
 initial begin
     errors = 0; N = 0; D = 0; rst = 1;
@@ -89,6 +96,13 @@ initial begin
     insert_nickel; insert_nickel; 
     rst = 1; idle(1); rst = 0; check(0);
     insert_nickel; check(0);
+    rst = 1; idle(1); rst = 0;
+
+    // test 7 (inserted while dispensing)
+    insert_nickel; insert_nickel; insert_nickel; check(1);
+    insert_nickel_now; check(0);
+    insert_nickel; insert_nickel; check(1);
+    idle(1); check(0);
 
     if (errors == 0) $display("PASSED");
     else $display("FAILED: %0d errors", errors);
