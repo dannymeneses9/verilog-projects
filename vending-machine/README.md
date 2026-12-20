@@ -39,9 +39,9 @@ The state is the amount inserted so far. Each state is a 2-bit `localparam`.
 
 ## Verification
 
-Both modules have self-checking testbenches in `sim/` that run with a 100 MHz clock and print PASSED or FAILED with a count of errors.
+Both modules have self-checking testbenches in `tb/` that run with a 100 MHz clock and print PASSED or FAILED with a count of errors.
 
-`sim/tb_vending_fsm.v` checks `dispense` after every coin:
+`tb/tb_vending_fsm.v` checks `dispense` after every coin:
 
 - **Exact payment:** N N N, D N, N D.
 - **Overpayment:** D D (20¢) still dispenses.
@@ -50,20 +50,15 @@ Both modules have self-checking testbenches in `sim/` that run with a 100 MHz cl
 - **Coin during dispense:** a nickel inserted in the same cycle as `dispense` counts toward the next purchase, so two more nickels dispense again.
 - `dispense` is checked low one cycle after every dispense, so it never stays high.
 
-`sim/tb_edge_detect.v` checks `pulse` for a 1-cycle press, a 5-cycle press, a 20-cycle press, two presses in a row, and no press. Each press gives exactly one pulse, however long it is held.
+`tb/tb_edge_detect.v` checks `pulse` for a 1-cycle press, a 5-cycle press, a 20-cycle press, two presses in a row, and no press. Each press gives exactly one pulse, however long it is held.
 
 The tests were also confirmed to catch bugs by intentionally breaking the design and checking for FAIL output.
 
-Requires [Icarus Verilog](https://steveicarus.github.io/iverilog/) and [GTKWave](https://gtkwave.sourceforge.net/).
-
 ```bash
-cd vending-machine
-iverilog -g2012 -o fsm.vvp src/vending_fsm.v sim/tb_vending_fsm.v
-vvp fsm.vvp                    # prints PASSED or FAILED
-gtkwave tb_vending_fsm.vcd     # open the waveform
-
-iverilog -g2012 -o edge.vvp src/edge_detect.v sim/tb_edge_detect.v
-vvp edge.vvp
+make sim                    # FSM testbench, prints PASSED or FAILED with a count of errors
+make wave                   # opens the waveform in GTKWave
+make sim TOP=tb_edge_detect # edge detector testbench
+make wave TOP=tb_edge_detect
 ```
 
 ## Design Notes

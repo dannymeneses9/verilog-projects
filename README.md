@@ -21,14 +21,12 @@ make wave    # open the waveforms in GTKWave
 make clean
 ```
 
-The vending machine doesn't have a Makefile yet; its README lists the `iverilog` commands.
-
 ## Repo layout
 
 ```
 <project>/
-  rtl/        synthesizable design (src/ in vending-machine)
-  tb/         self-checking testbench (sim/ in vending-machine)
+  rtl/        synthesizable design
+  tb/         self-checking testbench
   docs/       waveform screenshots
   Makefile
 template/     starting point for new projects
