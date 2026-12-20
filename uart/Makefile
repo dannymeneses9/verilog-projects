@@ -1,4 +1,4 @@
-TOP = tb_uart_rx
+TOP = tb_uart_loopback
 SRC = $(wildcard rtl/*.v) $(wildcard tb/*.v)
 
 sim:
