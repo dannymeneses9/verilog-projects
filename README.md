@@ -9,6 +9,7 @@ I'm an electrical engineering student at the University of Florida. Each project
 | [Debouncer](debouncer/) | Clock domain crossing (2-FF synchronizer), counter-based filtering, edge detection, cycle-exact tests | Complete |
 | [ALU](alu/) | Parameterized datapath, two's complement flags (carry, overflow, zero, negative), reference-model checking | Complete |
 | [Vending machine FSM](vending-machine/) | Moore FSM (state register, next-state and output logic), latch-free defaults, rising-edge detector for one-pulse-per-coin inputs | Complete |
+| [UART](uart/) | Serial transmitter and receiver (8N1, 115200 baud at 100 MHz): baud tick generator, TX/RX state machines, mid-bit sampling | In progress |
 
 ## Running a project
 
