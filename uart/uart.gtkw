@@ -1,0 +1,33 @@
+[*]
+[*] GTKWave Analyzer v3.3.126 (w)1999-2026 BSI
+[*] Sun Dec 20 21:20:38 2026
+[*]
+[dumpfile] "/home/uncv/verilog-projects/uart/build/wave.vcd"
+[dumpfile_mtime] "Sun Dec 20 21:05:27 2026"
+[dumpfile_size] 492017
+[savefile] "/home/uncv/verilog-projects/uart/uart.gtkw"
+[timestart] 31500000
+[size] 1464 875
+[pos] -1 -1
+*-16.555084 31500000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] tb_uart_loopback.
+[treeopen] tb_uart_loopback.transmitter.
+[sst_width] 297
+[signals_width] 142
+[sst_expanded] 1
+[sst_vpaned_height] 253
+@28
+tb_uart_loopback.line
+@800024
++{tx_state} tb_uart_loopback.transmitter.state[1:0]
+@1001204
+-group_end
+@24
++{rx_state} tb_uart_loopback.receiver.state[1:0]
+@28
+tb_uart_loopback.tx_busy
+tb_uart_loopback.rx_valid
+@22
+tb_uart_loopback.rx_data[7:0]
+[pattern_trace] 1
+[pattern_trace] 0
