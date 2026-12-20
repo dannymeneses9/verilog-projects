@@ -9,8 +9,8 @@ It sends and receives 8-bit bytes in the standard 8N1 format (8 data bits, no pa
 |---|---|---|
 | Baud tick generator | `rtl/baud_gen.v` | Complete |
 | Transmitter | `rtl/uart_tx.v` | Complete |
-| Receiver | `rtl/uart_rx.v` | Next |
-| Loopback testbench (TX → RX) | `tb/tb_uart_loopback.v` | Planned |
+| Receiver | `rtl/uart_rx.v` | Complete |
+| Loopback testbench (TX → RX) | `tb/tb_uart_loopback.v` | Next |
 
 ## Frame format
 
@@ -92,12 +92,54 @@ The self-checking testbench (`tb/tb_uart_tx.v`) runs with `CLKS_PER_BIT = 4` and
 The test bytes are chosen on purpose: `0x4B` is not symmetric, so sending MSB first would fail.
 The tests were confirmed to catch bugs by breaking the design (MSB-first order, reading `tx_data` without latching it) and checking for FAILED output.
 
+## Receiver
+
+`uart_rx` turns the serial line back into bytes. It has the same four states as the transmitter, but it has to find the bits on its own:
+
+```
+IDLE --rx falls--> START --half bit, rx still 0--> DATA (x8, one sample per bit) --full bit--> STOP --full bit--> IDLE
+                     \--half bit, rx back to 1 (glitch)--> IDLE
+```
+
+- **Synchronizer:** `rx` comes from outside the chip and is not related to `clk`, so it goes through two flip-flops (`sync1`, `sync2`) before anything uses it. This is the same 2-FF synchronizer as in the debouncer.
+- **IDLE:** waits for the line to go low (the falling edge of the start bit).
+- **START:** waits half a bit and checks the line again. If it is still 0 it's a real start bit; if it's back to 1 it was a glitch and the receiver returns to IDLE.
+- **DATA:** because it started half a bit in, waiting one full bit at a time puts every sample in the **middle** of a bit, as far as possible from the edges where the line is changing. Bits are stored LSB first.
+- **STOP:** samples the stop bit. A 1 means the frame is good and `rx_valid` pulses for one cycle. A 0 means the frame is broken, so `framing_error` pulses instead.
+
+The receiver uses its own counter instead of `baud_gen`, because it needs two different waits: half a bit (`CLKS_PER_BIT/2`) for the start bit and a full bit (`CLKS_PER_BIT`) for everything else.
+
+### Interface
+
+| Port | Direction | Description |
+|---|---|---|
+| `clk` | input | System clock |
+| `rst` | input | Synchronous reset, active high |
+| `rx` | input | Serial line (asynchronous, idles high) |
+| `rx_data[7:0]` | output | Last byte received |
+| `rx_valid` | output | One-cycle pulse when a good byte is in `rx_data` |
+| `framing_error` | output | One-cycle pulse when the stop bit was 0 |
+
+| Parameter | Default | Description |
+|---|---|---|
+| `CLKS_PER_BIT` | 868 | Clock cycles per bit |
+
+### Tests
+
+The self-checking testbench (`tb/tb_uart_rx.v`) drives `rx` directly with a `send_byte` task, so the receiver is tested on its own and not only against the transmitter:
+- A good frame of `0x4B` is received with `rx_valid` and no `framing_error`
+- A frame with a 0 stop bit raises `framing_error` and not `rx_valid`
+- A one-cycle glitch on the idle line produces no output, and the next real byte (`0x3A`) is still received correctly
+
+The tests were confirmed to catch bugs by breaking the design (storing bits MSB first, removing the half-bit glitch check) and checking for FAILED output.
+
 ## Running it
 
 Requires [Icarus Verilog](https://steveicarus.github.io/iverilog/) and GTKWave.
 
 ```bash
-make sim                   # transmitter testbench (default), prints PASS or FAILED
-make sim TOP=tb_baud_gen   # baud tick generator testbench
+make sim TOP=tb_baud_gen   # baud tick generator testbench, prints PASS or FAILED
+make sim TOP=tb_uart_tx    # transmitter testbench
+make sim TOP=tb_uart_rx    # receiver testbench
 make wave                  # open the waveforms
 ```
