@@ -8,9 +8,9 @@ It sends and receives 8-bit bytes in the standard 8N1 format (8 data bits, no pa
 | Piece | File | Status |
 |---|---|---|
 | Baud tick generator | `rtl/baud_gen.v` | Complete |
-| Transmitter | `rtl/uart_tx.v` | Next |
-| Receiver | `rtl/uart_rx.v` | Planned |
-| Loopback testbench (TX → RX) | `tb/` | Planned |
+| Transmitter | `rtl/uart_tx.v` | Complete |
+| Receiver | `rtl/uart_rx.v` | Next |
+| Loopback testbench (TX → RX) | `tb/tb_uart_loopback.v` | Planned |
 
 ## Frame format
 
@@ -46,15 +46,58 @@ The counter runs from 0 to `CLKS_PER_BIT - 1` and wraps, so its width is `$clog2
 
 ### Tests
 
-The self-checking testbench (`tb/tb_top.v`) runs with `CLKS_PER_BIT = 4` so the periods are short:
+The self-checking testbench (`tb/tb_baud_gen.v`) runs with `CLKS_PER_BIT = 4` so the periods are short:
 - `tick` is low for 3 cycles and high on the 4th, for 4 periods in a row
 - Reset in the middle of a count restarts it, and the next tick comes exactly 4 cycles after the reset edge
+
+## Transmitter
+
+`uart_tx` is a 4-state FSM that turns a byte into a serial frame on `tx`:
+
+```
+IDLE --tx_start--> START --tick--> DATA (x8, one bit per tick) --tick--> STOP --tick--> IDLE
+```
+
+- **IDLE:** `tx` is 1. On `tx_start`, the byte is copied into an internal register, so `tx_data` can change while the frame is sent.
+- **START:** `tx` is 0 for one bit period.
+- **DATA:** sends `data[index]`, LSB first, advancing `index` on every tick.
+- **STOP:** `tx` is 1 for one bit period, then back to IDLE.
+
+Bit timing comes from a `baud_gen` instance that is held in reset while the FSM is in IDLE.
+The count starts from 0 the cycle the frame begins, so every bit, including the start bit, is exactly `CLKS_PER_BIT` cycles long.
+`tx_start` is ignored while `tx_busy` is high.
+
+### Interface
+
+| Port | Direction | Description |
+|---|---|---|
+| `clk` | input | System clock |
+| `rst` | input | Synchronous reset, active high |
+| `tx_start` | input | One-cycle pulse to send `tx_data` (ignored while busy) |
+| `tx_data[7:0]` | input | Byte to send |
+| `tx` | output | Serial line, idles high |
+| `tx_busy` | output | High from the start bit through the stop bit |
+
+| Parameter | Default | Description |
+|---|---|---|
+| `CLKS_PER_BIT` | 868 | Clock cycles per bit, passed to `baud_gen` |
+
+### Tests
+
+The self-checking testbench (`tb/tb_uart_tx.v`) runs with `CLKS_PER_BIT = 4` and an `expect_bit` task that checks `tx` and `tx_busy` on every cycle of a bit:
+- `tx` idles high before the first frame
+- A full frame of `0x4B`: start bit, 8 data bits LSB first, stop bit, then back to idle with `tx_busy` low
+- `tx_data` is changed to `0x3A` right after the first frame starts. The first frame must still send `0x4B` (the byte is latched), and the next frame sends `0x3A`
+
+The test bytes are chosen on purpose: `0x4B` is not symmetric, so sending MSB first would fail.
+The tests were confirmed to catch bugs by breaking the design (MSB-first order, reading `tx_data` without latching it) and checking for FAILED output.
 
 ## Running it
 
 Requires [Icarus Verilog](https://steveicarus.github.io/iverilog/) and GTKWave.
 
 ```bash
-make sim    # run the tests, prints PASS or FAILED
-make wave   # open the waveforms
+make sim                   # transmitter testbench (default), prints PASS or FAILED
+make sim TOP=tb_baud_gen   # baud tick generator testbench
+make wave                  # open the waveforms
 ```
