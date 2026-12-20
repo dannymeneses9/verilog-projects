@@ -150,8 +150,20 @@ make sim                   # loopback test over all 256 bytes (default), prints 
 make sim TOP=tb_baud_gen   # baud tick generator testbench
 make sim TOP=tb_uart_tx    # transmitter testbench
 make sim TOP=tb_uart_rx    # receiver testbench
-make wave                  # open the waveforms
+make wave                  # open the waveforms (loads uart.gtkw)
 ```
+
+## Waveform
+
+![One UART frame](docs/waveform_frame.png)
+
+One frame of the loopback test sending `0x4B`. On `line` you can read the start bit (0), the data bits LSB first (1, 1, 0, 1, 0, 0, 1, 0) and the stop bit (1).
+States are numbered 0 = IDLE, 1 = START, 2 = DATA, 3 = STOP.
+`rx_state` follows `tx_state` a few cycles late (the 2-flip-flop synchronizer), and it stays in START for only half a bit, so every sample after that lands in the middle of a bit.
+`rx_valid` pulses during the stop bit, once the whole byte has been received.
+
+`rx_data` changes from `4A` (the previous byte) to `4B` early in the frame because the receiver writes each bit as it arrives, and `4A` and `4B` differ only in bit 0.
+This is why `rx_data` should only be read when `rx_valid` is high.
 
 ## What I learned
 
