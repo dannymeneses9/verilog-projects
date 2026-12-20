@@ -81,4 +81,9 @@ initial begin
     $finish;
 end
 
+initial begin
+    $dumpfile("build/wave.vcd");
+    $dumpvars(0, tb_edge_detect);
+end
+
 endmodule

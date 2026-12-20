@@ -110,8 +110,7 @@ initial begin
 end
 
 initial begin
-    $dumpfile("tb_vending_fsm.vcd");
+    $dumpfile("build/wave.vcd");
     $dumpvars(0, tb_vending_fsm);
 end
-
 endmodule
