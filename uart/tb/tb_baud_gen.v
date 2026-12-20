@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_top;
+module tb_baud_gen;
 
 /// define clk, rst
 reg clk = 0, rst = 1;
@@ -23,7 +23,7 @@ endtask
 
 initial begin
   $dumpfile("build/wave.vcd");
-  $dumpvars(0, tb_top);
+  $dumpvars(0, tb_baud_gen);
   #20 rst = 0;
 
   /// stimulus and check() calls
