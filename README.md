@@ -8,7 +8,7 @@ I'm an electrical engineering student at the University of Florida. Each project
 |---|---|---|
 | [Debouncer](debouncer/) | Clock domain crossing (2-FF synchronizer), counter-based filtering, edge detection, cycle-exact tests | Complete |
 | [ALU](alu/) | Parameterized datapath, two's complement flags (carry, overflow, zero, negative), reference-model checking | Complete |
-| [Vending machine FSM](vending-machine/) | Finite state machine design in Verilog | In progress |
+| [Vending machine FSM](vending-machine/) | Moore FSM (state register, next-state and output logic), latch-free defaults, rising-edge detector for one-pulse-per-coin inputs | Complete |
 
 ## Running a project
 
@@ -21,12 +21,14 @@ make wave    # open the waveforms in GTKWave
 make clean
 ```
 
+The vending machine doesn't have a Makefile yet; its README lists the `iverilog` commands.
+
 ## Repo layout
 
 ```
 <project>/
-  rtl/        synthesizable design
-  tb/         self-checking testbench
+  rtl/        synthesizable design (src/ in vending-machine)
+  tb/         self-checking testbench (sim/ in vending-machine)
   docs/       waveform screenshots
   Makefile
 template/     starting point for new projects
