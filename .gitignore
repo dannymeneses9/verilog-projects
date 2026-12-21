@@ -2,3 +2,4 @@ build/
 *.vvp
 *.vcd
 *.out
+*:Zone.Identifier
