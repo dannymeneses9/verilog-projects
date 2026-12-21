@@ -7,11 +7,14 @@ module uart_tx #(parameter CLKS_PER_BIT = 868) (
     output wire tx_busy
 );
 
+initial tx = 1'b1;
+
 localparam IDLE = 2'd0, START = 2'd1, DATA = 2'd2, STOP = 2'd3;
 reg [1:0] state;
 reg [7:0] data;
 reg [2:0] index;
 wire tick;
+reg tx_next;
 
 baud_gen #(.CLKS_PER_BIT(CLKS_PER_BIT)) bg (.clk(clk), .rst(rst || state == IDLE), .tick(tick));
 
@@ -37,14 +40,15 @@ always @(posedge clk) begin
         STOP: if (tick) state <= IDLE;
         endcase
     end
+    tx <= rst ? 1'b1 : tx_next;
 end
 
 always @(*) begin
     case (state)
-    IDLE: tx = 1;
-    START: tx = 0;
-    DATA: tx = data[index];
-    STOP: tx = 1;
+    IDLE: tx_next = 1;
+    START: tx_next = 0;
+    DATA: tx_next = data[index];
+    STOP: tx_next = 1;
     endcase
 end
 

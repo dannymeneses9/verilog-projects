@@ -42,7 +42,7 @@ initial begin
     @(negedge clk); #1; check(tx, 1);
 
     // 4 cycles per bit
-    @(negedge clk); #1; tx_start = 1; @(negedge clk); tx_start = 0; tx_data = 8'h3A; #1;
+    @(negedge clk); #1; tx_start = 1; @(negedge clk); tx_start = 0; tx_data = 8'h3A; @(negedge clk); #1;
     expect_bit(0);
     expect_bit(1);
     expect_bit(1);
@@ -52,11 +52,11 @@ initial begin
     expect_bit(0);
     expect_bit(1);
     expect_bit(0);
-    expect_bit(1);
+    repeat (4) begin check(tx, 1); @(negedge clk); #1; end
     check(tx_busy, 0); check(tx, 1);
 
     // back-to-back bytes
-    @(negedge clk); #1; tx_start = 1; @(negedge clk); tx_start = 0; #1;
+    @(negedge clk); #1; tx_start = 1; @(negedge clk); tx_start = 0; @(negedge clk); #1;
     expect_bit(0);
     expect_bit(0);
     expect_bit(1);
@@ -66,7 +66,7 @@ initial begin
     expect_bit(1);
     expect_bit(0);
     expect_bit(0);
-    expect_bit(1);
+    repeat (4) begin check(tx, 1); @(negedge clk); #1; end
     check(tx_busy, 0); check(tx, 1);
     /// 
 
