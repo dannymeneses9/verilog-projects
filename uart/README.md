@@ -11,6 +11,7 @@ Built and tested one piece at a time:
 | Transmitter | `rtl/uart_tx.v` | Complete |
 | Receiver | `rtl/uart_rx.v` | Complete |
 | Loopback testbench (TX → RX) | `tb/tb_uart_loopback.v` | Complete |
+| Basys 3 echo test (on hardware) | `fpga/uart_top.v`, `fpga/basys3.xdc` | Complete |
 
 ## Frame format
 
@@ -164,6 +165,24 @@ States are numbered 0 = IDLE, 1 = START, 2 = DATA, 3 = STOP.
 
 `rx_data` changes from `4A` (the previous byte) to `4B` early in the frame because the receiver writes each bit as it arrives, and `4A` and `4B` differ only in bit 0.
 This is why `rx_data` should only be read when `rx_valid` is high.
+
+## Running on the Basys 3
+
+After passing every testbench, the UART runs on a Digilent Basys 3 (Xilinx Artix-7) as an echo test with a PC terminal.
+
+[![Echo test on the Basys 3](docs/basys3_echo.gif)](https://dannymeneses9.github.io/assets/uart-basys3-demo.mp4)
+
+Text typed in PuTTY (COM port, 115200 baud, 8N1) goes over the board's USB-UART to the FPGA, and each byte comes straight back to the screen. The 8 LEDs show the last byte received in binary. [Full-quality video](https://dannymeneses9.github.io/assets/uart-basys3-demo.mp4).
+
+`fpga/uart_top.v` connects the pieces:
+
+- `uart_rx` receives on `RsRx`. Each time `rx_valid` pulses, the byte goes to the LEDs and into `uart_tx` (`tx_start` = `rx_valid`), which sends it back on `RsTx`.
+- The center button (`btnC`) is the reset, cleaned up by my debouncer (`N` = 1,000,000, about 10 ms at 100 MHz). Reset also clears the LEDs.
+- `tx` is driven from a register, so the line can't glitch while the FSM changes state.
+
+`fpga/basys3.xdc` sets the pins: `clk` W5 (100 MHz), `RsRx` B18, `RsTx` A18, `btnC` U18, `led[7:0]` U16 to V14.
+
+To build it, make a Vivado project for part `xc7a35tcpg236-1` with `rtl/*.v`, the debouncer RTL, `fpga/uart_top.v` and `fpga/basys3.xdc`, generate the bitstream and program the board from Hardware Manager. Then open a serial terminal on the board's COM port at 115200 baud.
 
 ## What I learned
 

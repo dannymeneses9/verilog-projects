@@ -9,9 +9,9 @@ I'm an electrical engineering student at the University of Florida. Each project
 | [Debouncer](debouncer/) | Clock domain crossing (2-FF synchronizer), counter-based filtering, edge detection, cycle-exact tests | Complete |
 | [ALU](alu/) | Parameterized datapath, two's complement flags (carry, overflow, zero, negative), reference-model checking | Complete |
 | [Vending machine FSM](vending-machine/) | Moore FSM (state register, next-state and output logic), latch-free defaults, rising-edge detector for one-pulse-per-coin inputs | Complete |
-| [UART](uart/) | Serial transmitter and receiver (8N1, 115200 baud at 100 MHz): baud tick generator, TX/RX state machines, mid-bit sampling with glitch rejection, framing-error detection, loopback test over all 256 bytes. Reuses the debouncer's 2-FF synchronizer | Complete |
+| [UART](uart/) | Serial transmitter and receiver (8N1, 115200 baud at 100 MHz): baud tick generator, TX/RX state machines, mid-bit sampling with glitch rejection, framing-error detection, loopback test over all 256 bytes. Reuses the debouncer's 2-FF synchronizer. Runs on a Basys 3 | Complete |
 
-**Next:** running the UART on a Basys 3 board as an echo test with a PC terminal.
+The UART also runs on a Basys 3 FPGA board as an echo test with a PC terminal ([demo](uart/#running-on-the-basys-3)).
 
 ## How the projects are tested
 
