@@ -14,5 +14,6 @@ uart_rx rx_inst (.rx(RsRx), .clk(clk), .rst(rst), .rx_data(rx_data), .rx_valid(r
 uart_tx tx_inst (. clk(clk), .rst(rst), .tx_data(rx_data), .tx_start(rx_valid), .tx(RsTx));
 
 always @(posedge clk)
-    if (rx_valid) led <= rx_data;
+    if (rst) led <= 8'd0;
+    else if (rx_valid) led <= rx_data;
 endmodule
